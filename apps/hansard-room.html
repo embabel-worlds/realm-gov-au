@@ -339,7 +339,7 @@ LIMIT 2
 WHERE d.uri STARTS WITH &#x27;parlinfo://&#x27;
 RETURN d.title AS title, d.uri AS uri, r.snippet AS snippet,
        r.score AS score, r.mode AS mode, r.rank AS rank
-ORDER BY r.score DESC
+ORDER BY r.rank
 LIMIT 8
 // if that returns nothing: one vector search over your documents (topK 10, threshold 0.2),
 // kept to parlinfo:// records; then one model call writes the answer from the numbered excerpts only</pre></details>
@@ -571,8 +571,8 @@ ORDER BY amount DESC
     var badges = '<div class="answer-meta"><span class="badge">' + esc(a && a.confidence ? a.confidence + ' confidence' : (evidence.length ? 'evidence retrieved' : 'insufficient evidence')) + '</span><span class="badge">' + evidence.length + ' source' + (evidence.length === 1 ? '' : 's') + '</span><span class="badge">agentic RAG</span></div>';
     var caveat = a && a.caveat ? '<div class="muted">' + esc(a.caveat) + '</div>' : '<div class="muted">' + esc(d.retrieval && d.retrieval.note || '') + '</div>';
     var items = evidence.map(function (x) {
-      var url = sourceUrl(x.uri), score = x.score == null || !isFinite(Number(x.score)) ? '' : ' · fit ' + Math.round(Number(x.score) * 100) + '%';
-      return '<article class="evidence" id="evidence-' + x.number + '"><div class="evidence-head"><span><b>[' + x.number + ']</b> ' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(x.title) + ' ↗</a>' : esc(x.title)) + '</span><span class="muted">' + esc(x.mode || 'retrieved') + esc(score) + '</span></div>' +
+      var url = sourceUrl(x.uri);
+      return '<article class="evidence" id="evidence-' + x.number + '"><div class="evidence-head"><span><b>[' + x.number + ']</b> ' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(x.title) + ' ↗</a>' : esc(x.title)) + '</span><span class="muted">' + esc(x.mode || 'retrieved') + '</span></div>' +
         (x.snippet ? '<blockquote>' + esc(x.snippet) + '</blockquote>' : '<div class="muted">No excerpt was returned.</div>') + '</article>';
     }).join('');
     box.innerHTML = '<div class="panel-label">Generated answer</div><div class="answer-copy">' + linkAnswer(answerText,evidence) + '</div>' + badges + caveat + '<div class="evidence-list">' + items + '</div>';
@@ -594,7 +594,7 @@ ORDER BY amount DESC
   function renderComparison(d) {
     var said = d.said || {}, signed = d.signed || {};
     var passages = (said.passages || []).slice(0,4).map(function (x) {
-      return '<div class="mini-record">' + esc(x.source || 'Indexed hearing') + (x.score == null ? '' : ' · relevance ' + Math.round(Number(x.score) * 100) + '%') +
+      return '<div class="mini-record">' + esc(x.source || 'Indexed hearing') +
         '<details class="excerpt"><summary>Read retrieved passage</summary><blockquote>' + esc(x.text || '') + '</blockquote></details></div>';
     }).join('');
     var contracts = (signed.topContracts || []).map(function (x) {

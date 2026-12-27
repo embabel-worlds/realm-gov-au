@@ -30,7 +30,7 @@ spec:
             WHERE d.uri STARTS WITH 'parlinfo://'
             RETURN d.title AS title, d.uri AS uri, r.snippet AS snippet,
                    r.score AS score, r.mode AS mode, r.rank AS rank
-            ORDER BY r.score DESC
+            ORDER BY r.rank
             LIMIT 8
           `,
           params: JSON.stringify({ question }),
